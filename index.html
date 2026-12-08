@@ -1,0 +1,542 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#5E564D">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Reportes SSLL">
+<title>Reportes SSLL</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+:root {
+  --beige: #DFD1A7; --naranjo: #EA7600; --oliva: #BFB800; --cafe: #696158;
+  --gris: #E1DFDE; --naranjo-cl: #F4BA80; --oliva-cl: #DFDB80; --taupe: #A89B8D;
+  --franja: #5E564D; --fondo: #F4F2F0; --texto: #2f2a25; --suave: #7a7168;
+  --sup: env(safe-area-inset-top, 0px); --inf: env(safe-area-inset-bottom, 0px);
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent }
+html, body { margin: 0; height: 100% }
+body { font: 15px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--fondo); color: var(--texto); overscroll-behavior-y: contain }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer }
+[hidden] { display: none !important }
+
+/* Franja de título */
+.franja { position: sticky; top: 0; z-index: 5; background: var(--franja); color: #fff; padding: calc(var(--sup) + 10px) 16px 10px; display: flex; align-items: center; gap: 12px; border-bottom: 3px solid var(--naranjo) }
+.franja h1 { font-size: 17px; font-weight: 600; margin: 0; flex: 1; letter-spacing: .2px }
+.franja h1 small { display: block; font-size: 11.5px; font-weight: 400; opacity: .75 }
+.logo { width: 84px; height: 16px; background: #fff; -webkit-mask: url(logo-arauco.png) center/contain no-repeat; mask: url(logo-arauco.png) center/contain no-repeat; flex: none }
+.avatar { width: 34px; height: 34px; border-radius: 50%; background: var(--naranjo); color: #fff; font-weight: 600; display: grid; place-items: center; flex: none }
+
+/* Búsqueda y filtros */
+.herramientas { position: sticky; top: calc(var(--sup) + 59px); z-index: 4; background: var(--fondo); padding: 10px 16px 6px }
+.buscar { width: 100%; border: 0; border-radius: 12px; background: #e6e2de; padding: 10px 12px 10px 36px; font: inherit; outline: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%237a7168' stroke-width='2'%3E%3Ccircle cx='7' cy='7' r='5.5'/%3E%3Cpath d='m11 11 4 4'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: 12px center }
+.chips { display: flex; gap: 8px; overflow-x: auto; padding: 10px 0 4px; scrollbar-width: none }
+.chips::-webkit-scrollbar { display: none }
+.chip { flex: none; padding: 6px 12px; border-radius: 99px; background: #fff; border: 1px solid #ddd8d3; font-size: 13.5px; white-space: nowrap }
+.chip[aria-pressed="true"] { background: var(--franja); color: #fff; border-color: var(--franja) }
+
+/* Lista */
+main { padding: 4px 16px calc(var(--inf) + 24px) }
+.area h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .6px; color: var(--suave); margin: 18px 4px 8px; font-weight: 600 }
+.tarjetas { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px }
+.tarjeta { display: block; width: 100%; text-align: left; background: #fff; border-radius: 16px; overflow: hidden; box-shadow: 0 1px 2px rgba(0,0,0,.06), 0 2px 10px rgba(0,0,0,.04) }
+.tarjeta:active { transform: scale(.985) }
+.portada { position: relative; aspect-ratio: 16/7; background: linear-gradient(135deg, var(--g1), var(--g2)); color: var(--tinta); display: flex; align-items: flex-end; padding: 12px 14px; overflow: hidden }
+.portada.con-img { aspect-ratio: 16/9 }
+.portada img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover }
+.portada .ico { font-size: 34px; line-height: 1 }
+.portada::after { content: ""; position: absolute; width: 55%; aspect-ratio: 1; border-radius: 50%; right: -12%; top: -45%; background: rgba(255,255,255,.14) }
+.p-0 { --g1: #F4BA80; --g2: #EA7600; --tinta: #fff }
+.p-1 { --g1: #DFDB80; --g2: #BFB800; --tinta: #3d3900 }
+.p-2 { --g1: #A89B8D; --g2: #696158; --tinta: #fff }
+.p-3 { --g1: #696158; --g2: #3B352F; --tinta: #F4BA80 }
+.p-4 { --g1: #F2EAD3; --g2: #DFD1A7; --tinta: #5a4f3c }
+.p-5 { --g1: #EA7600; --g2: #A85400; --tinta: #fff }
+.insignias { position: absolute; top: 10px; left: 10px; display: flex; gap: 6px; z-index: 1 }
+.insignia { font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 99px; background: rgba(255,255,255,.92); color: var(--franja) }
+.insignia.nueva { background: var(--naranjo); color: #fff }
+.pie-t { padding: 10px 14px 12px }
+.pie-t b { display: block; font-size: 15.5px }
+.pie-t p { margin: 2px 0 0; color: var(--suave); font-size: 13px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden }
+.pie-t .autor { margin-top: 6px; font-size: 12px; color: var(--taupe) }
+.pie-t .autor:empty { display: none }
+.pie-t .hora { color: var(--cafe); white-space: nowrap }
+.vacio { text-align: center; color: var(--suave); padding: 40px 20px }
+.estado-carga { text-align: center; color: var(--suave); font-size: 12.5px; padding: 8px 0 0 }
+
+/* Pantalla de ingreso */
+.ingreso { min-height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 32px 28px; background: var(--franja); color: #fff }
+.ingreso .logo { width: 150px; height: 28px; margin-bottom: 28px }
+.ingreso h1 { font-size: 24px; margin: 0 0 6px }
+.ingreso p { opacity: .8; margin: 0 0 28px; max-width: 320px }
+.boton { background: var(--naranjo); color: #fff; font-weight: 600; padding: 13px 26px; border-radius: 12px; font-size: 16px }
+.boton.sec { background: #fff; color: var(--franja); border: 1px solid #ddd8d3 }
+.ingreso .boton { min-width: 260px }
+.error { background: #fff3e6; color: #8a4500; border-radius: 12px; padding: 12px 14px; margin: 16px 0; font-size: 13.5px }
+.ingreso .error { background: rgba(255,255,255,.12); color: #fff }
+
+/* Visor de reportes */
+.visor { position: fixed; inset: 0; z-index: 20; background: #fff; display: flex; flex-direction: column }
+.visor-barra { background: var(--franja); color: #fff; padding: calc(var(--sup) + 6px) 8px 8px; display: flex; align-items: center; gap: 6px; border-bottom: 3px solid var(--naranjo) }
+.visor-barra b { flex: 1; font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: center }
+.visor-barra button { padding: 6px 10px; border-radius: 8px; font-size: 15px; min-width: 64px }
+.visor-barra button:active { background: rgba(255,255,255,.15) }
+.visor iframe { flex: 1; width: 100%; border: 0; background: #fff }
+.visor .cargando { flex: 1; display: grid; place-items: center; color: var(--suave) }
+
+/* Hoja inferior (menú) */
+.velo { position: fixed; inset: 0; background: rgba(0,0,0,.35); z-index: 30; display: flex; align-items: flex-end }
+.hoja { background: #fff; width: 100%; border-radius: 18px 18px 0 0; padding: 18px 16px calc(var(--inf) + 16px); animation: sube .2s ease-out }
+@keyframes sube { from { transform: translateY(40px); opacity: 0 } }
+.hoja h3 { margin: 0 0 2px; font-size: 17px }
+.hoja .sub { color: var(--suave); font-size: 13px; margin: 0 0 14px }
+.hoja .boton { display: block; width: 100%; margin-top: 8px; text-align: center }
+.giro { width: 26px; height: 26px; border: 3px solid #ddd8d3; border-top-color: var(--naranjo); border-radius: 50%; animation: gira 0.8s linear infinite; margin: 0 auto 10px }
+@keyframes gira { to { transform: rotate(360deg) } }
+</style>
+</head>
+<body>
+
+<section id="pant-ingreso" class="ingreso" hidden>
+  <div class="logo" aria-label="Arauco"></div>
+  <h1>Reportes SSLL</h1>
+  <p>Reportes y apps de la Gerencia de Servicios Logísticos</p>
+  <button class="boton" id="btn-ingresar">Ingresar con cuenta Arauco</button>
+  <div class="error" id="err-ingreso" hidden></div>
+</section>
+
+<section id="pant-catalogo" hidden>
+  <header class="franja">
+    <div class="logo" aria-label="Arauco"></div>
+    <h1>Reportes SSLL<small>Gerencia Servicios Logísticos</small></h1>
+    <button class="avatar" id="btn-cuenta" aria-label="Cuenta">?</button>
+  </header>
+  <div class="herramientas">
+    <input class="buscar" id="q" type="search" placeholder="Buscar reporte, área o autor" autocomplete="off">
+    <div class="chips" id="chips"></div>
+  </div>
+  <main>
+    <div class="estado-carga" id="estado-carga"></div>
+    <div class="error" id="err-catalogo" hidden></div>
+    <div id="lista"></div>
+  </main>
+</section>
+
+<section id="visor" class="visor" hidden>
+  <div class="visor-barra">
+    <button id="visor-volver">‹ Volver</button>
+    <b id="visor-titulo"></b>
+    <button id="visor-mas" aria-label="Más opciones">•••</button>
+  </div>
+  <div class="cargando" id="visor-cargando"><div><div class="giro"></div>Abriendo…</div></div>
+  <iframe id="visor-marco" title="Reporte" hidden
+    sandbox="allow-scripts allow-forms allow-modals allow-popups allow-popups-to-escape-sandbox allow-downloads"></iframe>
+</section>
+
+<div id="velo" class="velo" hidden><div class="hoja" id="hoja"></div></div>
+
+<script src="config.js"></script>
+<script src="msal-browser.min.js"></script>
+<script>
+(() => {
+  'use strict';
+  const CFG = window.CONFIG_APP;
+  const ALCANCES = ['User.Read', 'Sites.Read.All'];
+  const GRAPH = 'https://graph.microsoft.com/v1.0';
+  // Modo de prueba en el PC: lee el catálogo y los reportes de un servidor local, sin login
+  const DEMO = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && new URLSearchParams(location.search).has('demo');
+  // Dentro de la APK: la app Android inicia sesión en SharePoint (como el navegador) y entrega
+  // los archivos en /sp/<ruta> y el usuario en /sp-yo. No usa Graph ni registro en Entra ID.
+  const ANDROID = location.hostname === 'appassets.androidplatform.net';
+  const URL_CARPETA = 'https://' + CFG.sitioHost + CFG.sitioRuta + '/Documentos compartidos/' + CFG.carpeta + '/';
+  async function pedirAndroid(ruta) {
+    const r = await fetch(ruta, { cache: 'no-store' });
+    if (r.status === 401) { location.href = '__login'; throw new Error('Iniciando sesión…'); }
+    if (r.status === 403) throw new Error('sin-acceso');
+    if (r.status === 404) throw new Error('no-existe');
+    if (!r.ok) { let d = ''; try { d = (await r.text()).slice(0, 200); } catch (e) { /* sin detalle */ } throw new Error('SharePoint ' + r.status + (d ? ': ' + d : '')); }
+    return r;
+  }
+
+  const $ = (s) => document.querySelector(s);
+  const pantallas = { ingreso: $('#pant-ingreso'), catalogo: $('#pant-catalogo') };
+  function mostrar(cual) { for (const k in pantallas) pantallas[k].hidden = k !== cual; }
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const guardar = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* sin espacio */ } };
+  const leer = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+
+  // ---------- Login (Microsoft Entra ID) ----------
+  let msalApp = null, cuenta = null;
+
+  async function iniciarLogin() {
+    if (DEMO || ANDROID) { cuenta = {}; return true; }
+    if (!CFG.clientId) {
+      mostrarErrorIngreso('Falta configurar la app: TI debe registrarla en Entra ID y poner el Id. de cliente en config.js (ver LEEME-TI.md).');
+      $('#btn-ingresar').hidden = true;
+      return false;
+    }
+    msalApp = new msal.PublicClientApplication({
+      auth: { clientId: CFG.clientId, authority: 'https://login.microsoftonline.com/' + CFG.tenant, redirectUri: new URL('./', location.href).href, navigateToLoginRequestUrl: false },
+      cache: { cacheLocation: 'localStorage' }
+    });
+    await msalApp.initialize();
+    try {
+      const r = await msalApp.handleRedirectPromise();
+      if (r && r.account) msalApp.setActiveAccount(r.account);
+    } catch (e) { mostrarErrorIngreso('No se pudo iniciar sesión: ' + (e.errorMessage || e.message)); }
+    cuenta = msalApp.getActiveAccount() || msalApp.getAllAccounts()[0] || null;
+    if (cuenta) msalApp.setActiveAccount(cuenta);
+    return !!cuenta;
+  }
+  function mostrarErrorIngreso(t) { const e = $('#err-ingreso'); e.textContent = t; e.hidden = false; }
+  $('#btn-ingresar').addEventListener('click', () => {
+    msalApp.loginRedirect({ scopes: ALCANCES, prompt: 'select_account' }).catch((e) => mostrarErrorIngreso(e.errorMessage || e.message));
+  });
+
+  async function token() {
+    try {
+      return (await msalApp.acquireTokenSilent({ scopes: ALCANCES, account: cuenta })).accessToken;
+    } catch (e) {
+      if (e instanceof msal.InteractionRequiredAuthError) { await msalApp.acquireTokenRedirect({ scopes: ALCANCES, account: cuenta }); }
+      throw e;
+    }
+  }
+
+  // ---------- Microsoft Graph ----------
+  async function graph(ruta) {
+    const r = await fetch(GRAPH + ruta, { headers: { Authorization: 'Bearer ' + await token() } });
+    if (!r.ok) {
+      const err = new Error(r.status === 403 || r.status === 401 ? 'sin-acceso' : r.status === 404 ? 'no-existe' : 'Graph ' + r.status);
+      err.status = r.status; throw err;
+    }
+    return r.json();
+  }
+  const rutaCodificada = (rel) => rel.split('/').map(encodeURIComponent).join('/');
+
+  let idUnidad = leer('id-unidad');
+  async function unidad() {
+    if (idUnidad) return idUnidad;
+    const sitio = await graph('/sites/' + CFG.sitioHost + ':' + CFG.sitioRuta + '?$select=id');
+    const d = await graph('/sites/' + sitio.id + '/drive?$select=id');
+    idUnidad = d.id; guardar('id-unidad', idUnidad);
+    return idUnidad;
+  }
+  // rel: ruta dentro de la carpeta General (p. ej. "SOE/Tablero/tablero.html")
+  async function elemento(rel) {
+    const ruta = rutaCodificada(CFG.carpeta + '/' + rel);
+    try { return await graph('/drives/' + await unidad() + '/root:/' + ruta); }
+    catch (e) {
+      if (e.status !== 404 || !leer('id-unidad')) throw e;
+      idUnidad = null; localStorage.removeItem('id-unidad');   // la unidad guardada pudo cambiar
+      return graph('/drives/' + await unidad() + '/root:/' + ruta);
+    }
+  }
+  async function textoDe(rel) {
+    if (DEMO) { const r = await fetch('_demo/' + rutaCodificada(rel)); if (!r.ok) throw new Error('no-existe'); return r.text(); }
+    if (ANDROID) return (await pedirAndroid('sp/' + rutaCodificada(rel))).text();
+    const it = await elemento(rel);
+    const r = await fetch(it['@microsoft.graph.downloadUrl']);
+    if (!r.ok) throw new Error('Descarga ' + r.status);
+    return r.text();
+  }
+  async function webUrlDe(rel) {
+    if (DEMO || ANDROID) {
+      const web = URL_CARPETA.split('/').map((s, i) => i < 3 ? s : encodeURIComponent(s)).join('/') + rutaCodificada(rel);
+      return { web: /\.(xlsx?|xlsm|docx?|pptx?)$/i.test(rel) ? web + '?web=1' : web, descarga: DEMO ? '_demo/' + rutaCodificada(rel) : web + '?download=1' };
+    }
+    const it = await elemento(rel);
+    return { web: it.webUrl, descarga: it['@microsoft.graph.downloadUrl'] };
+  }
+  async function quienSoy() {
+    if (DEMO) return { correo: (new URLSearchParams(location.search).get('correo') || 'arturo.quijada@arauco.com').toLowerCase(), nombre: 'Modo prueba' };
+    const cache = leer('yo');
+    if (cache) return JSON.parse(cache);
+    if (ANDROID) {
+      const j = await (await pedirAndroid('sp-yo')).json();
+      const yo = { correo: String(j.Email || j.UserPrincipalName || '').toLowerCase(), nombre: j.Title || '' };
+      guardar('yo', JSON.stringify(yo));
+      return yo;
+    }
+    const me = await graph('/me?$select=mail,userPrincipalName,displayName');
+    const yo = { correo: String(me.mail || me.userPrincipalName || '').toLowerCase(), nombre: me.displayName || '' };
+    guardar('yo', JSON.stringify(yo));
+    return yo;
+  }
+
+  // ---------- Catálogo ----------
+  // Lee el bloque de datos del Catalogo de Apps.html que mantiene el generador del PC servidor
+  function leerCatalogo(html) {
+    const a = html.indexOf('/*<DATOS>*/'), b = html.indexOf('/*</DATOS>*/');
+    if (a < 0 || b < 0) throw new Error('El catálogo no trae el bloque de datos.');
+    const js = html.slice(a + 11, b).trim().replace(/^window\.CATALOGO\s*=\s*/, '').replace(/;\s*$/, '');
+    const datos = JSON.parse(js);
+    // Del CONFIG del catálogo: tipos ocultos por área y dueños (administradores fijos)
+    const cfg = { ocultarTipos: {}, admins: [] };
+    try { const m = html.match(/ocultarTipos:\s*(\{[^\n]*\})\s*,/); if (m) cfg.ocultarTipos = JSON.parse(m[1].replace(/'/g, '"')); } catch (e) { /* se ignora */ }
+    try { const m = html.match(/\badmins:\s*(\[[^\]\n]*\])/); if (m) cfg.admins = JSON.parse(m[1].replace(/'/g, '"')); } catch (e) { /* se ignora */ }
+    datos.cfg = cfg;
+    return datos;
+  }
+
+  let DATOS = null, YO = null;
+  const estado = { q: '', area: '' };
+
+  const minus = (l) => [].concat(l || []).map((c) => String(c).trim().toLowerCase()).filter(Boolean);
+  const idApp = (a) => { const rel = (a.suelto ? a.archivo : a.carpeta) || ''; return rel.slice(rel.indexOf('/') + 1); };
+  const clave = (a) => (a.categoria + '/' + idApp(a)).toLowerCase();
+  function mapaMinus(o) { const m = {}; for (const k in (o || {})) m[k.toLowerCase()] = minus(o[k]); return m; }
+  function esMio(c) {
+    if (!YO || !YO.correo) return false;
+    if (c === YO.correo) return true;
+    const [u, d] = c.split('@');
+    return !d && u === YO.correo.split('@')[0];
+  }
+  function appsVisibles() {
+    const acc = mapaMinus(DATOS.accesos), exc = mapaMinus(DATOS.excluidos);
+    const admin = [...minus(DATOS.cfg.admins), ...minus(DATOS.admins)].some(esMio);
+    const ocultar = DATOS.cfg.ocultarTipos || {};
+    return (DATOS.apps || []).filter((a) => {
+      if ((ocultar[a.categoria] || []).includes(a.tipo)) return false;
+      if (admin) return true;
+      const l = acc[clave(a)] || [];
+      if (l.length) return l.some(esMio);
+      return !(exc[clave(a)] || []).some(esMio);
+    });
+  }
+
+  const sinTildes = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+  const porNombre = (a, b) => String(a.nombre).localeCompare(String(b.nombre), 'es', { sensitivity: 'base' });
+  const porOrden = (a, b) => ((a.orden == null ? Infinity : a.orden) - (b.orden == null ? Infinity : b.orden)) || porNombre(a, b);
+  function colorDe(n) { let h = 0; for (const c of String(n)) h = (h * 31 + c.codePointAt(0)) >>> 0; return 'p-' + (h % 6); }
+  const TIPO = { web: 'Web', excel: 'Excel', word: 'Word', powerpoint: 'PowerPoint', pdf: 'PDF', enlace: 'Enlace', powerbi: 'Power BI', powerapps: 'Power Apps', access: 'Access' };
+  const ICONO = { web: '📊', excel: '📗', word: '📘', powerpoint: '📙', pdf: '📄', enlace: '🔗', powerbi: '📈', powerapps: '📱' };
+  // "hoy 16:45", "ayer 09:10", "lun 08:30" (esta semana) o "02-12 18:35"
+  function cuando(f) {
+    const d = new Date(f || '');
+    if (isNaN(d)) return '';
+    const hh = d.toLocaleTimeString('es-CL', { hour: '2-digit', minute: '2-digit', hour12: false });
+    const dia = (x) => new Date(x.getFullYear(), x.getMonth(), x.getDate());
+    const dias = Math.round((dia(new Date()) - dia(d)) / 864e5);
+    if (dias === 0) return 'hoy ' + hh;
+    if (dias === 1) return 'ayer ' + hh;
+    if (dias > 1 && dias < 7) return d.toLocaleDateString('es-CL', { weekday: 'short' }).replace('.', '') + ' ' + hh;
+    return String(d.getDate()).padStart(2, '0') + '-' + String(d.getMonth() + 1).padStart(2, '0') +
+      (d.getFullYear() !== new Date().getFullYear() ? '-' + d.getFullYear() : '') + ' ' + hh;
+  }
+  function esNueva(a) {
+    const f = Date.parse(a.publicada || '');
+    return f && (Date.now() - f) < (CFG.diasNuevo || 3) * 864e5;
+  }
+
+  function pintar() {
+    const todas = appsVisibles();
+    const areas = (DATOS.areas || []).filter((ar) => todas.some((a) => a.categoria === ar));
+    $('#chips').innerHTML = ['', ...areas].map((ar) =>
+      '<button class="chip" data-area="' + esc(ar) + '" aria-pressed="' + (estado.area === ar) + '">' + esc(ar || 'Todas') + '</button>').join('');
+
+    const q = sinTildes(estado.q).trim();
+    const pasa = (a) => (!estado.area || a.categoria === estado.area) &&
+      (!q || sinTildes([a.nombre, a.descripcion, a.autor, a.categoria, ...(a.etiquetas || [])].join(' ')).includes(q));
+    let html = '';
+    for (const ar of areas) {
+      const lista = todas.filter((a) => a.categoria === ar && pasa(a)).sort(porOrden);
+      if (!lista.length) continue;
+      html += '<section class="area"><h2>' + esc(ar) + '</h2><div class="tarjetas">' + lista.map(tarjeta).join('') + '</div></section>';
+    }
+    $('#lista').innerHTML = html || '<div class="vacio">' + (q ? 'No hay reportes que coincidan con "' + esc(estado.q) + '".' : 'No hay reportes disponibles para tu cuenta.') + '</div>';
+  }
+  function tarjeta(a) {
+    const i = todasIdx.get(a);
+    const ico = a.icono && !String(a.icono).startsWith('svg:') ? a.icono : (ICONO[a.tipo] || '📊');
+    const fondo = a.portada || a.imagen;
+    const conImg = fondo && /^data:image\//.test(fondo);
+    return '<button class="tarjeta" data-i="' + i + '">' +
+      '<div class="portada ' + colorDe(a.nombre) + (conImg ? ' con-img' : '') + '">' +
+        (conImg ? '<img alt="" loading="lazy" src="' + esc(fondo) + '">' : '<span class="ico">' + esc(ico) + '</span>') +
+        '<div class="insignias">' + (esNueva(a) ? '<span class="insignia nueva">Nueva</span>' : '') +
+          (a.tipo !== 'web' && TIPO[a.tipo] ? '<span class="insignia">' + TIPO[a.tipo] + '</span>' : '') + '</div>' +
+      '</div>' +
+      '<div class="pie-t"><b>' + esc(a.nombre) + '</b>' +
+        (a.descripcion ? '<p>' + esc(a.descripcion) + '</p>' : '') +
+        '<div class="autor">' + [a.autor ? esc(a.autor) : '', cuando(a.fecha) ? '<span class="hora">Actualizado ' + esc(cuando(a.fecha)) + '</span>' : ''].filter(Boolean).join(' · ') + '</div>' +
+      '</div></button>';
+  }
+  let todasIdx = new Map();
+
+  function usarDatos(datos, origen) {
+    DATOS = datos;
+    todasIdx = new Map((DATOS.apps || []).map((a, i) => [a, i]));
+    pintar();
+    const f = cuando(DATOS.generado);
+    $('#estado-carga').textContent = (origen === 'cache' ? 'Actualizando… · ' : '') + (f ? 'Catálogo revisado ' + f : '');
+  }
+
+  async function cargarCatalogo() {
+    const err = $('#err-catalogo'); err.hidden = true;
+    const cache = leer('catalogo');
+    if (cache && !DATOS) { try { usarDatos(JSON.parse(cache), 'cache'); } catch (e) { /* cache dañado */ } }
+    if (!DATOS) $('#lista').innerHTML = '<div class="vacio"><div class="giro"></div>Cargando reportes…</div>';
+    try {
+      YO = await quienSoy();
+      $('#btn-cuenta').textContent = (YO.nombre || YO.correo || '?').trim().charAt(0).toUpperCase();
+      const datos = leerCatalogo(await textoDe(CFG.catalogo));
+      guardar('catalogo', JSON.stringify(datos));
+      usarDatos(datos, 'red');
+    } catch (e) {
+      console.error(e);
+      err.textContent = e.message === 'sin-acceso'
+        ? 'Tu cuenta no tiene acceso al equipo Reportes SSLL en Teams. Pide que te agreguen al equipo.'
+        : 'No se pudo actualizar el catálogo (' + e.message + '). ' + (DATOS ? 'Se muestra la última copia guardada.' : 'Revisa tu conexión y vuelve a intentar.');
+      err.hidden = false;
+      if (DATOS) $('#estado-carga').textContent = $('#estado-carga').textContent.replace('Actualizando… · ', '');
+      else $('#lista').innerHTML = '<div class="vacio"><button class="boton" id="btn-reintentar">Reintentar</button></div>';
+    }
+  }
+
+  // ---------- Abrir un reporte ----------
+  const visor = { el: $('#visor'), marco: $('#visor-marco'), app: null };
+
+  function abrirFuera(url) {
+    // En iPhone instalado como app, abrir fuera de la app lo muestra en Safari con botón "Listo"
+    if (ANDROID) { location.href = url; return; }   // la app Android lo abre en el navegador o en Office
+    const w = window.open(url, '_blank', 'noopener');
+    if (!w) location.href = url;
+  }
+
+  async function abrir(a) {
+    if (a.url) return abrirFuera(a.url);
+    if (!a.archivo) return;
+    if (a.tipo === 'web') return abrirWeb(a);
+    // Office, PDF y otros: se abren en SharePoint (Office web o la app de Office del teléfono)
+    hoja('<div class="giro"></div><p class="sub" style="text-align:center">Abriendo ' + esc(a.nombre) + '…</p>');
+    try {
+      const u = await webUrlDe(a.archivo);
+      cerrarHoja();
+      hojaAcciones(a, u);
+    } catch (e) { hojaError(a, e); }
+  }
+
+  async function abrirWeb(a) {
+    visor.app = a;
+    $('#visor-titulo').textContent = a.nombre;
+    $('#visor-cargando').hidden = false; visor.marco.hidden = true;
+    visor.el.hidden = false;
+    history.pushState({ visor: 1 }, '');
+    try {
+      const html = await textoDe(a.archivo);
+      if (visor.app !== a) return;
+      visor.marco.srcdoc = prepararReporte(html);
+      visor.marco.onload = () => { $('#visor-cargando').hidden = true; visor.marco.hidden = false; };
+    } catch (e) { cerrarVisor(true); hojaError(a, e); }
+  }
+
+  // El reporte corre aislado (sin acceso al login de esta app). Como el aislamiento bloquea
+  // localStorage, se le da uno en memoria para que no falle; y los vínculos se abren fuera.
+  const PREAMBULO = '<script>(function(){function M(){var d={};return{getItem:function(k){return k in d?d[k]:null},setItem:function(k,v){d[k]=String(v)},removeItem:function(k){delete d[k]},clear:function(){d={}},key:function(i){return Object.keys(d)[i]||null},get length(){return Object.keys(d).length}}}' +
+    '["localStorage","sessionStorage"].forEach(function(n){try{window[n].length}catch(e){try{Object.defineProperty(window,n,{value:M(),configurable:true})}catch(e2){}}});' +
+    'try{var c=Object.getOwnPropertyDescriptor(Document.prototype,"cookie");Object.defineProperty(document,"cookie",{get:function(){return""},set:function(){},configurable:true})}catch(e){}' +
+    '})();<\/script><base target="_blank">';
+  function prepararReporte(html) {
+    let h = html;
+    if (!/<meta[^>]+name=["']?viewport/i.test(h)) h = h.replace(/<head[^>]*>/i, (m) => m + '<meta name="viewport" content="width=device-width, initial-scale=1">');
+    // Después de <head>, o de <html>, o del doctype: nunca antes del doctype (dejaría la página en modo antiguo)
+    const m = h.match(/<head(\s[^>]*)?>/i) || h.match(/<html(\s[^>]*)?>/i) || h.match(/<!doctype[^>]*>/i);
+    return m ? h.slice(0, m.index + m[0].length) + PREAMBULO + h.slice(m.index + m[0].length) : PREAMBULO + h;
+  }
+
+  function cerrarVisor(sinHistorial) {
+    if (visor.el.hidden) return;
+    visor.el.hidden = true; visor.app = null;
+    visor.marco.removeAttribute('srcdoc'); visor.marco.src = 'about:blank';
+    if (!sinHistorial && history.state && history.state.visor) history.back();
+  }
+  $('#visor-volver').addEventListener('click', () => cerrarVisor());
+  window.addEventListener('popstate', () => { if (!visor.el.hidden) cerrarVisor(true); cerrarHoja(); });
+  $('#visor-mas').addEventListener('click', async () => {
+    const a = visor.app; if (!a) return;
+    hoja('<div class="giro"></div>');
+    try { hojaAcciones(a, await webUrlDe(a.archivo), true); } catch (e) { hojaError(a, e); }
+  });
+
+  // ---------- Hojas (menús inferiores) ----------
+  function hoja(html) { $('#hoja').innerHTML = html; $('#velo').hidden = false; }
+  function cerrarHoja() { $('#velo').hidden = true; }
+  $('#velo').addEventListener('click', (e) => { if (e.target.id === 'velo') cerrarHoja(); });
+
+  function hojaAcciones(a, u, desdeVisor) {
+    const t = TIPO[a.tipo] || 'Archivo';
+    hoja('<h3>' + esc(a.nombre) + '</h3><p class="sub">' + esc(a.categoria) + (a.autor ? ' · ' + esc(a.autor) : '') + '</p>' +
+      (desdeVisor ? '' : '<button class="boton" data-ir="web">Abrir ' + (a.tipo === 'pdf' ? 'PDF' : 'en ' + esc(t)) + '</button>') +
+      (desdeVisor ? '<button class="boton sec" data-ir="web">Abrir en SharePoint</button>' : '') +
+      (u.descarga ? '<button class="boton sec" data-ir="descarga">Descargar</button>' : '') +
+      (a.enlace ? '<button class="boton sec" data-ir="enlace">Abrir enlace</button>' : '') +
+      '<button class="boton sec" data-ir="cerrar">Cancelar</button>');
+    $('#hoja').onclick = (e) => {
+      const b = e.target.closest('[data-ir]'); if (!b) return;
+      const ir = b.dataset.ir; cerrarHoja();
+      if (ir === 'web') abrirFuera(u.web);
+      else if (ir === 'descarga') abrirFuera(u.descarga);
+      else if (ir === 'enlace') abrirFuera(a.enlace);
+    };
+  }
+  function hojaError(a, e) {
+    const t = e.message === 'sin-acceso' ? 'No tienes permiso para abrir este archivo en SharePoint.'
+      : e.message === 'no-existe' ? 'El archivo ya no está en la carpeta (pudo cambiar de nombre). Actualiza el catálogo.'
+      : 'No se pudo abrir: ' + e.message;
+    hoja('<h3>' + esc(a.nombre) + '</h3><div class="error">' + esc(t) + '</div><button class="boton sec" data-c>Cerrar</button>');
+    $('#hoja').onclick = (ev) => { if (ev.target.closest('[data-c]')) cerrarHoja(); };
+  }
+
+  function hojaCuenta() {
+    hoja('<h3>' + esc(YO && YO.nombre || 'Cuenta') + '</h3><p class="sub">' + esc(YO && YO.correo || '') + '</p>' +
+      '<button class="boton" data-c="act">Actualizar catálogo</button>' +
+      (DEMO ? '' : '<button class="boton sec" data-c="salir">Cerrar sesión</button>') +
+      '<button class="boton sec" data-c="x">Cancelar</button>');
+    $('#hoja').onclick = (e) => {
+      const b = e.target.closest('[data-c]'); if (!b) return;
+      cerrarHoja();
+      if (b.dataset.c === 'act') cargarCatalogo();
+      if (b.dataset.c === 'salir') ['catalogo', 'yo', 'id-unidad'].forEach((k) => localStorage.removeItem(k));
+      if (b.dataset.c === 'salir' && ANDROID) location.href = '__salir';
+      else if (b.dataset.c === 'salir') msalApp.logoutRedirect({ account: cuenta, postLogoutRedirectUri: new URL('./', location.href).href });
+    };
+  }
+
+  // ---------- Eventos ----------
+  $('#q').addEventListener('input', (e) => { estado.q = e.target.value; if (DATOS) pintar(); });
+  $('#chips').addEventListener('click', (e) => {
+    const b = e.target.closest('.chip'); if (!b) return;
+    estado.area = b.dataset.area; pintar();
+  });
+  $('#lista').addEventListener('click', (e) => {
+    if (e.target.id === 'btn-reintentar') return cargarCatalogo();
+    const t = e.target.closest('.tarjeta'); if (!t) return;
+    const a = DATOS.apps[+t.dataset.i]; if (a) abrir(a);
+  });
+  $('#btn-cuenta').addEventListener('click', hojaCuenta);
+  document.addEventListener('visibilitychange', () => {
+    // Al volver a la app después de un rato, se refresca el catálogo
+    if (document.visibilityState === 'visible' && DATOS && Date.now() - (window.__ultima || 0) > 10 * 60e3) { window.__ultima = Date.now(); cargarCatalogo(); }
+  });
+
+  if ('serviceWorker' in navigator && !DEMO && !ANDROID)navigator.serviceWorker.register('sw.js').catch(() => {});
+
+  (async () => {
+    let dentro = false;
+    try { dentro = await iniciarLogin(); } catch (e) { mostrarErrorIngreso('No se pudo iniciar el login: ' + e.message); }
+    if (!dentro) { mostrar('ingreso'); return; }
+    mostrar('catalogo');
+    window.__ultima = Date.now();
+    cargarCatalogo();
+  })();
+})();
+</script>
+</body>
+</html>
